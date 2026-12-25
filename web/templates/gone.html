@@ -1,0 +1,1 @@
+{{define "page"}}{{template "vtop" .}}<div class="one"><h1 id="focus" tabindex="-1">{{.Head}}</h1><p class="intro">{{.Text}}</p>{{with .Slug}}<p><a class="go quiet" href="/g/{{.}}?lang={{$.L.Key}}{{if $.Embed}}&embed=1{{end}}">{{$.W.again}}</a></p>{{end}}</div>{{template "vend" .}}{{end}}

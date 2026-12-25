@@ -1,0 +1,7 @@
+{{define "page"}}{{template "vtop" .}}<div class="one">{{template "langs" .}}<p class="from">{{.Company}} · {{call .P .Def.Title}}</p>
+{{if eq .Mode "paused"}}<h1 id="focus" tabindex="-1">{{.W.paused}}</h1><p class="intro">{{.W.pausednote}}</p>
+{{else if eq .Mode "unsure"}}<h1 id="focus" tabindex="-1">{{.W.isitone}}</h1><p class="said"><bdi>{{.Said}}</bdi></p>
+<form method="post" action="/g/{{.Slug}}" class="picks" data-swap><input type="hidden" name="lang" value="{{.L.Key}}"><input type="hidden" name="goal" value="{{.Said}}">{{if .Embed}}<input type="hidden" name="embed" value="1">{{end}}<div>{{range .Def.Goals}}<button name="pick" value="{{.Key}}" class="board">{{call $.P .Label}}</button>{{end}}<button name="pick" value="none" class="board off">{{.W.noneof}}</button></div></form>
+{{else}}<h1 id="focus" tabindex="-1">{{.W.notjob}}</h1>{{with .Said}}<p class="said"><bdi>{{.}}</bdi></p>{{end}}{{with .Def.Decline}}<p class="intro">{{call $.P .}}</p>{{end}}<p>{{.W.onejob}} <b>{{call .P .Def.Job}}</b></p><p><a class="go quiet" href="/g/{{.Slug}}?lang={{.L.Key}}{{if .Embed}}&embed=1{{end}}">{{.W.otherwords}}</a></p>{{end}}
+{{if .Problem}}<p class="oops" role="alert">{{.Problem}}</p>{{end}}
+{{if and .Def.HandPurpose (ne .Mode "unsure") (not .Trial)}}<section class="box"><h2>{{.W.talk}}</h2>{{template "handform" (dict "Action" (printf "/g/%s/hand" .Slug) "D" . "Said" .Said "Share" false)}}</section>{{end}}</div>{{template "vend" .}}{{end}}

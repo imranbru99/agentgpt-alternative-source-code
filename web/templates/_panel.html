@@ -1,0 +1,29 @@
+{{define "pagehead"}}<div class="ptop"><div class="row between"><p class="addr"><i class="dot" style="background:{{.D.Look.Accent}}"></i>{{if .Live}}{{template "badge" .R.status}} <a href="{{.URL}}" target="_blank" rel="noopener">{{.URL}}</a>{{else}}<span class="tag">Draft</span> not published yet{{end}}</p><div class="row">{{if .Write}}<form method="post" action="/app/pages/{{.R.id}}/try" target="_blank"><button class="btn ghost">Try the draft</button></form>{{end}}{{if and .Manage .Dirty}}<a class="btn" href="/app/pages/{{.R.id}}/versions">Review and publish</a>{{end}}</div></div>
+<nav class="tabs" aria-label="Page">{{$t := .Tab}}{{$u := printf "/app/pages/%v" .R.id}}<a href="{{$u}}"{{if eq $t "plan"}} aria-current="page"{{end}}>Plan and result</a><a href="{{$u}}/examples"{{if eq $t "examples"}} aria-current="page"{{end}}>Examples <b class="{{if .OK}}ok{{else}}no{{end}}">{{.Pass}}/{{len .Reports}}</b></a><a href="{{$u}}/settings"{{if eq $t "settings"}} aria-current="page"{{end}}>Settings</a><a href="{{$u}}/languages"{{if eq $t "languages"}} aria-current="page"{{end}}>Languages</a><a href="{{$u}}/embed"{{if eq $t "embed"}} aria-current="page"{{end}}>Put it on a website</a><a href="{{$u}}/versions"{{if eq $t "versions"}} aria-current="page"{{end}}>Versions{{if and .Dirty .Live}} <b class="no">changes</b>{{end}}</a><a href="{{$u}}/numbers"{{if eq $t "numbers"}} aria-current="page"{{end}}>Numbers</a></nav></div>{{end}}
+{{define "issues"}}{{if .PG.Issues}}<section class="todo{{if not .Stop}} mild{{end}}"><h2>{{if .Stop}}Before this page can go live{{else}}Worth a look{{end}}</h2><ul>{{$id := .R.id}}{{range .PG.Issues}}<li>{{if and .Kind .Key}}<a href="/app/pages/{{$id}}/edit/{{.Kind}}/{{.Key}}">{{.Where}}</a>{{else if or (eq .Kind "settings") (eq .Kind "look")}}<a href="/app/pages/{{$id}}/settings">{{.Where}}</a>{{else if eq .Kind "languages"}}<a href="/app/pages/{{$id}}/languages">{{.Where}}</a>{{else}}<b>{{.Where}}</b>{{end}}: {{.Text}}{{if .Warn}} <small>(a hint)</small>{{end}}</li>{{end}}</ul></section>{{end}}{{end}}
+{{define "move"}}{{if .W}}<span class="mv"><form method="post" action="/app/pages/{{.ID}}/move/{{.K}}/{{.Key}}"><button class="plain" name="to" value="up" aria-label="Move {{.N}} up" title="Up">↑</button><button class="plain" name="to" value="down" aria-label="Move {{.N}} down" title="Down">↓</button></form></span>{{end}}{{end}}
+{{define "code"}}<code class="cond">{{.}}</code>{{end}}
+{{define "extradocs"}}<h2>Pages, numbers and hand-overs</h2><p>A page is built in the panel. Through the API you can keep its tables and materials up to date, publish it, and read what it did.</p>
+<pre># your pages, and one of them with the outcome of its examples
+curl {{.Base}}/api/v1/pages -H "Authorization: Bearer $API_KEY"
+curl {{.Base}}/api/v1/pages/1 -H "Authorization: Bearer $API_KEY"
+
+# the numbers of the last 30 days (7, 30, 90 or 365)
+curl "{{.Base}}/api/v1/pages/1/numbers?days=30" -H "Authorization: Bearer $API_KEY"
+
+# change the table with id 2; the rows are in the field csv
+curl -X PATCH {{.Base}}/api/v1/sheets/2 \
+  -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" \
+  -d '{"remark": "Checked in January"}'
+
+# publish: all examples run first, and nothing changes when one of them fails
+curl -X POST {{.Base}}/api/v1/pages/1/publish -H "Authorization: Bearer $API_KEY"
+
+# hand-overs that editors may see
+curl {{.Base}}/api/v1/handovers -H "Authorization: Bearer $API_KEY"
+curl -X PATCH {{.Base}}/api/v1/handovers/3 \
+  -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" \
+  -d '{"status": "working", "note": "Called back"}'</pre>
+<p>Publishing needs a key that can write and that belongs to a manager or the owner. Hand-overs can be read with a key that can write, and only for pages whose settings show them to editors. A key never sees the answers of visitors who did not send them.</p>
+<h2>Put a page on a website</h2><pre>&lt;script src="{{.Base}}/embed.js" data-page="plan-my-kitchen" async&gt;&lt;/script&gt;</pre><p>Allow the address of the website in the settings of the page first. Optional attributes are <code>data-lang</code>, <code>data-title</code>, <code>data-height</code> and <code>data-loading="lazy"</code>. Without scripts, use a frame:</p><pre>&lt;iframe src="{{.Base}}/g/plan-my-kitchen?embed=1" title="Plan my kitchen" style="width:100%;height:700px;border:0"&gt;&lt;/iframe&gt;</pre>
+<h2>Calculations</h2><p>Values and conditions are written like in a spreadsheet: <code>up(wall, 60 cm) / 60 cm</code>, <code>shape = "island" and wall &gt; 3 m</code>, <code>lookup(fronts.price, fronts.front = front)</code>. The panel explains every function and shows your tables next to the field.</p>{{end}}
